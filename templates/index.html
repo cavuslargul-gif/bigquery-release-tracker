@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BigQuery Release Notes</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            <line x1="8" y1="13" x2="8" y2="10"></line>
+            <line x1="11" y1="13" x2="11" y2="8"></line>
+            <line x1="14" y1="13" x2="14" y2="11"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>BigQuery Release Notes</h1>
+          <p class="subtitle">
+            Live from
+            <a href="{{ feed_url }}" target="_blank" rel="noopener noreferrer">Google Cloud Atom Feed</a>
+            <span class="meta-dot" aria-hidden="true">&middot;</span>
+            <span id="last-updated">Not fetched yet</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="refresh-btn" class="btn btn-primary" type="button" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <svg class="refresh-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10"></polyline>
+            <polyline points="1 20 1 14 7 14"></polyline>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+          <span class="btn-label">Refresh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <section class="feed-column" aria-label="Release notes list">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Filter updates by keyword, SQL function, or date..."
+            autocomplete="off"
+          />
+        </div>
+        <div id="category-filters" class="category-filters" role="group" aria-label="Filter by category"></div>
+        <div class="toolbar-meta">
+          <span id="results-count">Loading release notes…</span>
+          <span class="hint">Click any update to select it and Tweet about it</span>
+        </div>
+      </div>
+
+      <div id="error-banner" class="error-banner hidden" role="alert">
+        <div class="error-text">
+          <strong>Could not load release notes.</strong>
+          <span id="error-message"></span>
+        </div>
+        <button id="retry-btn" class="btn btn-secondary btn-sm" type="button">Try again</button>
+      </div>
+
+      <div id="loading-state" class="loading-state">
+        <div class="loading-spinner-lg" aria-hidden="true"></div>
+        <p>Fetching the latest BigQuery release notes…</p>
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <p>No updates match your current search or category filter.</p>
+        <button id="reset-filters-btn" class="btn btn-secondary btn-sm" type="button">Reset filters</button>
+      </div>
+
+      <div id="releases-container" class="releases-container"></div>
+    </section>
+
+    <aside class="composer-column" aria-label="Tweet composer">
+      <div id="composer-card" class="composer-card">
+        <div class="composer-header">
+          <div class="composer-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            <h2>Tweet Update</h2>
+          </div>
+          <button id="clear-selection-btn" class="btn-link hidden" type="button">Clear</button>
+        </div>
+
+        <div id="composer-empty" class="composer-empty">
+          <div class="composer-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+          </div>
+          <p class="composer-empty-title">No update selected</p>
+          <p class="composer-empty-desc">
+            Select any specific BigQuery release note on the left to automatically draft a Tweet you can customize and share.
+          </p>
+        </div>
+
+        <div id="composer-body" class="composer-body hidden">
+          <div class="selected-meta">
+            <span id="selected-category" class="badge"></span>
+            <span id="selected-date" class="selected-date"></span>
+          </div>
+
+          <label class="field-label" for="tweet-text">Tweet draft</label>
+          <textarea
+            id="tweet-text"
+            class="tweet-textarea"
+            rows="6"
+            placeholder="Write your tweet..."
+          ></textarea>
+
+          <div class="composer-options">
+            <label class="checkbox-label">
+              <input id="include-hashtags" type="checkbox" checked />
+              <span>Include <code>#BigQuery #GoogleCloud</code></span>
+            </label>
+
+            <div class="link-select-wrap">
+              <label class="field-label" for="tweet-link-select">Attached link</label>
+              <select id="tweet-link-select" class="select-input"></select>
+            </div>
+          </div>
+
+          <div class="composer-footer">
+            <div class="char-counter-wrap">
+              <span id="char-count" class="char-count">0 / 280</span>
+              <span id="url-count-note" class="url-note"></span>
+            </div>
+            <button id="reset-draft-btn" class="btn-link" type="button">Reset draft</button>
+          </div>
+
+          <div class="composer-actions">
+            <button id="tweet-now-btn" class="btn btn-x" type="button">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+              </svg>
+              <span>Post Tweet</span>
+            </button>
+            <button id="copy-tweet-btn" class="btn btn-secondary" type="button">Copy text</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

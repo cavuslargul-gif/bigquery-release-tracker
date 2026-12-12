@@ -2,6 +2,8 @@
 
 A lightweight web application built with **Python Flask** and **plain vanilla HTML, CSS, and JavaScript** that fetches and displays the official [Google Cloud BigQuery Release Notes Atom feed](https://docs.cloud.google.com/feeds/bigquery-release-notes.xml).
 
+> Built as part of the **Google Antigravity CLI Codelab**.
+
 ## Features
 
 - **Live Atom feed fetching & parsing**: Splits each daily release note entry into individual, categorized updates (`Feature`, `Security`, `Changed`, `Fixed`, `Deprecated`, etc.) with sanitized HTML and clickable documentation links.
